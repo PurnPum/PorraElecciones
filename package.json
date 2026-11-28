@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "vite --mode demo",
     "build": "tsc -b && vite build",
+    "build:demo": "npm run build -- --mode demo --outDir dist-demo",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",
+    "preview:demo": "vite preview --outDir dist-demo",
     "test": "vitest"
   },
   "license": "AGPL-3.0-or-later",

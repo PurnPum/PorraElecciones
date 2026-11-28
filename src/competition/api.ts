@@ -19,7 +19,8 @@ export type Prediction = {
 
 const apiUrl = import.meta.env.VITE_COMPETITION_API_URL?.trim();
 
-export const isApiConfigured = Boolean(apiUrl);
+export const isDemoMode = import.meta.env.MODE === "demo";
+export const isApiConfigured = isDemoMode || Boolean(apiUrl);
 
 export class CompetitionApiError extends Error {}
 
@@ -100,6 +101,8 @@ async function request(
 export async function getStatus(
   signal: AbortSignal,
 ): Promise<CompetitionStatus> {
+  if (isDemoMode) return (await import("./demo")).demoStatus;
+
   const { phase, deadline, serverTime, parties } = await request("status", {
     signal,
   });
@@ -121,6 +124,8 @@ export async function getPredictions(
   parties: CompetitionParty[],
   signal: AbortSignal,
 ): Promise<Prediction[]> {
+  if (isDemoMode) return (await import("./demo")).demoPredictions;
+
   const { predictions } = await request("predictions", { signal });
   if (
     !Array.isArray(predictions) ||
@@ -132,6 +137,8 @@ export async function getPredictions(
 }
 
 export async function submitPrediction(code: string, seats: SeatDistribution) {
+  if (isDemoMode) throw new CompetitionApiError("CLOSED");
+
   await request("submit", {
     method: "POST",
     // A plain text JSON body works as a simple cross-origin request.

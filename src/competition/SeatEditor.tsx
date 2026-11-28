@@ -1,6 +1,6 @@
 import PieChart from "@/components/ui/app/head/PieChart";
 import { simpleMajority } from "@/utils/getMajority";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   TOTAL_SEATS,
   totalSeats,
@@ -46,6 +46,7 @@ export function CompetitionChart({ parties, seats }: ChartProps) {
 type EditorProps = ChartProps & {
   onChange: (seats: SeatDistribution) => void;
   disabled?: boolean;
+  resultsSummary?: ReactNode;
 };
 
 export function SeatEditor({
@@ -53,7 +54,9 @@ export function SeatEditor({
   seats,
   onChange,
   disabled,
+  resultsSummary,
 }: EditorProps) {
+  const isResultsEditor = resultsSummary !== undefined;
   const total = totalSeats(seats);
   const remaining = TOTAL_SEATS - total;
   const errorId = useId();
@@ -61,11 +64,21 @@ export function SeatEditor({
   const sortedParties = [...parties].sort((a, b) => a.position - b.position);
 
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
-      <div className="lg:sticky lg:top-4">
+    <div
+      className={`grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 ${isResultsEditor ? "lg:grid-rows-[auto_1fr]" : ""}`}
+    >
+      <div
+        className={
+          isResultsEditor
+            ? "lg:col-start-1 lg:row-start-1"
+            : "lg:sticky lg:top-4"
+        }
+      >
         <CompetitionChart parties={parties} seats={seats} />
       </div>
-      <div className="min-w-0">
+      <div
+        className={`min-w-0 ${isResultsEditor ? "lg:col-start-2 lg:row-span-2 lg:row-start-1" : ""}`}
+      >
         <div className="sticky top-0 z-10 bg-white pt-2 pb-4 dark:bg-zinc-900">
           <div
             role="status"
@@ -105,24 +118,26 @@ export function SeatEditor({
             {error?.message}
           </p>
         </div>
-        <ul className="grid gap-2">
+        <ul className={`grid gap-2 ${isResultsEditor ? "grid-cols-2" : ""}`}>
           {parties.map((party) => {
             const count = seats[party.id] ?? 0;
             const max = count + remaining;
 
             return (
               <li key={party.id}>
-                <label className="flex items-center gap-3 rounded-2xl border-2 border-zinc-200 bg-white px-3 py-2 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+                <label
+                  className={`flex h-full items-center rounded-2xl border-2 border-zinc-200 bg-white py-2 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 ${isResultsEditor ? "gap-1.5 px-2" : "gap-3 px-3"}`}
+                >
                   <span
                     aria-hidden="true"
-                    className="size-4 shrink-0 rounded-full"
+                    className={`${isResultsEditor ? "size-2.5" : "size-4"} shrink-0 rounded-full`}
                     style={{ backgroundColor: party.colour }}
                   />
                   <span className="min-w-0 flex-1 wrap-break-word">
                     <span className="block font-semibold">
                       {party.shortName}
                     </span>
-                    {party.name !== party.shortName && (
+                    {!isResultsEditor && party.name !== party.shortName && (
                       <span className="block text-sm text-zinc-700 dark:text-zinc-300">
                         {party.name}
                       </span>
@@ -138,7 +153,7 @@ export function SeatEditor({
                     aria-describedby={
                       error?.partyId === party.id ? errorId : undefined
                     }
-                    className="min-h-11 w-20 shrink-0 rounded-xl border border-zinc-200 bg-zinc-100 px-2 text-right font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-zinc-500 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-800"
+                    className={`min-h-11 shrink-0 rounded-xl border border-zinc-200 bg-zinc-100 px-2 text-right font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-zinc-500 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-800 ${isResultsEditor ? "w-11 sm:w-16" : "w-20"}`}
                     disabled={disabled}
                     placeholder="0"
                     value={count || ""}
@@ -176,6 +191,11 @@ export function SeatEditor({
           })}
         </ul>
       </div>
+      {isResultsEditor && (
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          {resultsSummary}
+        </div>
+      )}
     </div>
   );
 }

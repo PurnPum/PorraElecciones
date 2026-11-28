@@ -4,11 +4,13 @@ import {
   getPredictions,
   getStatus,
   isApiConfigured,
+  isDemoMode,
   submitPrediction,
   type CompetitionStatus,
   type Prediction,
 } from "./api";
 import { rankPredictions } from "./ranking";
+import PredictionComparison from "./PredictionComparison";
 import { CompetitionChart, SeatEditor } from "./SeatEditor";
 import {
   emptySeats,
@@ -154,6 +156,7 @@ function PublishedPredictions({
 
   return (
     <div className="space-y-8">
+      <PredictionComparison parties={parties} predictions={predictions} />
       <section className="space-y-4" aria-labelledby="predictions-title">
         <h2 id="predictions-title" className="text-xl font-bold">
           Porras publicadas
@@ -163,10 +166,14 @@ function PublishedPredictions({
           <select
             value={selected.id}
             onChange={(event) => setSelectedId(event.target.value)}
-            className={`mt-1 appearance-none ${fieldStyle}`}
+            className={`mt-1 appearance-none [color-scheme:light] dark:[color-scheme:dark] ${fieldStyle}`}
           >
             {predictions.map(({ id, alias }) => (
-              <option key={id} value={id}>
+              <option
+                key={id}
+                value={id}
+                className="bg-white text-zinc-950 dark:bg-zinc-900 dark:text-white"
+              >
                 {alias}
               </option>
             ))}
@@ -197,57 +204,63 @@ function PublishedPredictions({
 
       <section className="space-y-4" aria-labelledby="scenario-title">
         <h2 id="scenario-title" className="text-xl font-bold">
-          Resultados hipotéticos
+          Resultados
         </h2>
         <p>
           Reparte los 350 escaños para ver quién se habría acercado más al
           resultado.
         </p>
-        <SeatEditor parties={parties} seats={results} onChange={setResults} />
-        <div aria-live="polite">
-          {ranking && (
-            <div className="overflow-hidden rounded-2xl bg-zinc-100 p-4 dark:bg-zinc-800">
-              <table className="w-full text-left">
-                <caption className="pb-2 text-left text-lg font-bold">
-                  Clasificación
-                </caption>
-                <thead>
-                  <tr className="border-b dark:border-zinc-600">
-                    <th scope="col" className="py-2 pr-2">
-                      Puesto
-                    </th>
-                    <th scope="col" className="p-2">
-                      Participante
-                    </th>
-                    <th scope="col" className="py-2 pl-2 text-right">
-                      Error
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ranking.map(({ id, alias, rank, score }) => (
-                    <tr
-                      key={id}
-                      className="border-b last:border-0 dark:border-zinc-600"
-                    >
-                      <td className="py-2 pr-2 tabular-nums">{rank}</td>
-                      <th scope="row" className="p-2 font-medium break-all">
-                        {alias}
-                      </th>
-                      <td className="py-2 pl-2 text-right tabular-nums">
-                        {score}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-2 text-sm">
-                El error es la suma de las diferencias absolutas de escaños por
-                candidatura.
-              </p>
+        <SeatEditor
+          parties={parties}
+          seats={results}
+          onChange={setResults}
+          resultsSummary={
+            <div aria-live="polite">
+              {ranking && (
+                <div className="overflow-hidden rounded-2xl bg-zinc-100 p-4 dark:bg-zinc-800">
+                  <table className="w-full text-left">
+                    <caption className="pb-2 text-left text-lg font-bold">
+                      Clasificación
+                    </caption>
+                    <thead>
+                      <tr className="border-b dark:border-zinc-600">
+                        <th scope="col" className="py-2 pr-2">
+                          Puesto
+                        </th>
+                        <th scope="col" className="p-2">
+                          Participante
+                        </th>
+                        <th scope="col" className="py-2 pl-2 text-right">
+                          Error
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ranking.map(({ id, alias, rank, score }) => (
+                        <tr
+                          key={id}
+                          className="border-b last:border-0 dark:border-zinc-600"
+                        >
+                          <td className="py-2 pr-2 tabular-nums">{rank}</td>
+                          <th scope="row" className="p-2 font-medium break-all">
+                            {alias}
+                          </th>
+                          <td className="py-2 pl-2 text-right tabular-nums">
+                            {score}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-2 text-sm">
+                    El error es la suma de las diferencias absolutas de escaños
+                    por candidatura.
+                  </p>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          }
+        />
       </section>
     </div>
   );
@@ -307,6 +320,7 @@ function LiveCompetition() {
               ? "Haz tu porra"
               : "Plazo de envío cerrado"}
           </h2>
+          {isDemoMode && <p>Datos de prueba</p>}
           {status.phase === "open" && (
             <p>
               Envía tu predicción antes del{" "}
